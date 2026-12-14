@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="he" dir="rtl" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#24101a">
+<title>טביליסי 2027 · העיר החמה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bona+Nova:ital,wght@0,400;0,700;1,400&family=Frank+Ruhl+Libre:wght@500;700&family=Rubik:wght@400;500;700&family=Noto+Serif+Georgian:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css?v=20261214a">
+<link rel="manifest" href="manifest.json?v=20261214a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261214a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="טביליסי 2027">
+</head>
+<body>
+<div class="snow" id="snow" aria-hidden="true"></div>
+
+<!-- ===== HERO — Old Tbilisi, drawn. Day/night follows the real sun over the city ===== -->
+<header class="hero">
+  <svg class="hero-scene" id="heroScene" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="hsSky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="hs-sky1"/><stop offset=".40" class="hs-sky2"/><stop offset=".60" class="hs-sky3"/><stop offset=".72" class="hs-sky4"/>
+      </linearGradient>
+      <linearGradient id="hsRiver" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" class="hs-riv1"/><stop offset="1" class="hs-riv2"/>
+      </linearGradient>
+      <radialGradient id="hsOrbGlow"><stop offset="0" class="hs-orbg" stop-opacity=".55"/><stop offset="1" class="hs-orbg" stop-opacity="0"/></radialGradient>
+      <pattern id="hsTiles" width="8" height="8" patternUnits="userSpaceOnUse">
+        <rect width="8" height="8" class="hs-tile"/><path d="M4,0 8,4 4,8 0,4Z" class="hs-tile2"/><circle cx="4" cy="4" r="1" class="hs-tile3"/>
+      </pattern>
+      <filter id="hsBlur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3.2"/></filter>
+      <filter id="hsSoft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="9"/></filter>
+    </defs>
+
+    <rect width="1200" height="600" fill="url(#hsSky)"/>
+    <g id="hsStars"></g>
+    <circle cx="640" cy="287" r="58" fill="url(#hsOrbGlow)"/>
+    <circle cx="640" cy="287" r="19" class="hs-orb"/>
+
+    <!-- the Caucasus, far away -->
+    <path class="hs-far" d="M0,400 50,372 95,386 150,356 205,380 270,348 330,376 395,352 460,384 530,360 600,380 680,346 750,374 820,352 890,380 960,356 1030,382 1100,362 1160,378 1200,366 1200,480 0,480Z"/>
+    <g class="hs-cap">
+      <path d="M150,356l-14,12 8,-2 6,5 7,-6 9,4Z"/><path d="M270,348l-14,12 8,-2 6,5 7,-6 9,4Z"/><path d="M395,352l-14,12 8,-2 6,5 7,-6 9,4Z"/>
+      <path d="M680,346l-14,12 8,-2 6,5 7,-6 9,4Z"/><path d="M820,352l-14,12 8,-2 6,5 7,-6 9,4Z"/><path d="M960,356l-14,12 8,-2 6,5 7,-6 9,4Z"/>
+    </g>
+
+    <!-- Mtatsminda: TV tower, big wheel, funicular -->
+    <path class="hs-hill2" d="M0,452C80,440 190,400 280,356 320,338 352,332 380,336 430,344 500,400 600,452L600,600 0,600Z"/>
+    <path class="hs-hill2" d="M980,470C1040,440 1100,424 1200,420L1200,600 980,600Z"/>
+    <g class="hs-wheel"><circle cx="330" cy="330" r="13"/><path d="M330,317V343M317,330H343M320.8,320.8 339.2,339.2M339.2,320.8 320.8,339.2"/></g>
+    <path class="hs-tower-l" d="M376,262 370,337M376,262 382,337M371.6,318 380.6,306M380.4,318 371.4,306M372.8,300 378.6,290M379.2,300 373.4,290M376,262V248"/>
+    <rect class="hs-tower" x="371" y="296" width="10" height="4"/>
+    <circle class="hs-beacon" cx="376" cy="249" r="2.2"/><circle class="hs-beacon b2" cx="376" cy="276" r="1.8"/><circle class="hs-beacon b3" cx="376" cy="298" r="1.8"/>
+    <rect class="hs-bld" x="392" y="333" width="40" height="11" rx="2"/>
+    <g class="hs-win"><rect x="396" y="336" width="4" height="5"/><rect x="403" y="336" width="4" height="5"/><rect x="410" y="336" width="4" height="5"/><rect x="417" y="336" width="4" height="5"/><rect x="424" y="336" width="4" height="5"/></g>
+    <line class="hs-funi" x1="470" y1="450" x2="398" y2="342"/>
+    <rect class="hs-cabin" x="428" y="390" width="9" height="6" rx="1.5" transform="rotate(56 432 393)"/>
+
+    <!-- Holy Trinity (Sameba) on the far bank -->
+    <g class="hs-church"><rect x="1086" y="404" width="68" height="22"/><rect x="1096" y="392" width="48" height="34"/><rect x="1112" y="366" width="16" height="27"/></g>
+    <path class="hs-gold" d="M1108,366 1120,338 1132,366Z"/><path class="hs-cross" d="M1120,338V329M1117,332H1123"/>
+
+    <!-- Narikala ridge: fortress, St Nicholas, Mother of Georgia -->
+    <ellipse class="hs-glow" cx="700" cy="352" rx="150" ry="30" filter="url(#hsSoft)"/>
+    <path class="hs-hill1" d="M440,470C480,440 510,398 560,376 610,356 680,350 760,350 830,350 870,372 910,402 950,432 1000,456 1080,470L1080,600 440,600Z"/>
+    <path class="hs-fort" d="M606,362V344H613V338H620V344H627V350L660,348V334H667V328H675V334H682V347L728,346V330H735V324H744V330H751V345L790,346V336H798V366L606,368Z"/>
+    <g class="hs-fort"><rect x="694" y="334" width="16" height="13"/><rect x="698" y="325" width="8" height="10"/><path d="M696,325 702,314 708,325Z"/></g>
+    <path class="hs-cross" d="M702,314V308M700,310.5H704"/>
+    <g class="hs-statue">
+      <rect x="555" y="366" width="10" height="12"/><path d="M556,366 558.2,340H561.8L564,366Z"/><circle cx="560" cy="336.5" r="2.8"/>
+      <path class="s" d="M558.5,343 552,333M561.5,343 566,350M551,352.5 571,349"/><path d="M548.8,332a3.2,2.4 0 0 0 6.4,0Z"/>
+    </g>
+    <line class="hs-wire" x1="960" y1="470" x2="628" y2="346"/>
+    <rect class="hs-cabin" x="856" y="434" width="9" height="7" rx="2"/><rect class="hs-cabin" x="730" y="387" width="9" height="7" rx="2"/>
+
+    <!-- the houses with their balconies are built in app.js (seeded, so the street is always the same) -->
+    <g id="hsHousesBack"></g>
+    <g id="hsHouses"></g>
+
+    <!-- Metekhi on its cliff -->
+    <path class="hs-cliff" d="M838,524 846,472 862,452H920L936,468 944,524Z"/>
+    <path class="hs-snowline" d="M862,452H920"/>
+    <g class="hs-church"><rect x="872" y="424" width="36" height="28"/><path d="M868,424 890,410 912,424Z"/><rect x="883" y="396" width="14" height="16"/></g>
+    <path class="hs-roof" d="M879,396 890,376 901,396Z"/><path class="hs-cross" d="M890,376V369M888,371.5H892"/>
+    <g class="hs-win"><rect x="888.5" y="430" width="3" height="9"/><rect x="877" y="432" width="2.4" height="7"/><rect x="900.6" y="432" width="2.4" height="7"/></g>
+
+    <!-- the river and the Bridge of Peace -->
+    <path d="M0,566C200,552 420,556 640,570 860,584 1040,572 1200,560L1200,600 0,600Z" fill="url(#hsRiver)"/>
+    <g id="hsRefl"></g>
+    <path class="hs-bridge-g" d="M104,562Q252,470 404,558Z"/>
+    <path class="hs-bridge" d="M104,562Q252,470 404,558M110,562 400,558"/>
+    <path class="hs-bridge-r" d="M140,562 150,524M176,562 184,504M212,561 219,493M252,560V490M290,560 284,494M326,559 317,507M362,558 350,527"/>
+
+    <!-- Abanotubani: the brick domes over the hot springs, and the tiled bathhouse -->
+    <rect class="hs-brickd" x="462" y="534" width="312" height="46" rx="3"/>
+    <g id="hsDomes"></g>
+    <g class="hs-bath">
+      <rect x="770" y="462" width="8" height="118" class="hs-tile2"/><rect x="844" y="462" width="8" height="118" class="hs-tile2"/>
+      <circle cx="774" cy="461" r="5.5" class="hs-tile3"/><circle cx="848" cy="461" r="5.5" class="hs-tile3"/>
+      <rect x="778" y="474" width="66" height="106" fill="url(#hsTiles)"/>
+      <rect x="778" y="474" width="66" height="7" class="hs-tile3"/>
+      <path class="hs-portal" d="M795,580V524Q811,494 827,524V580Z"/>
+    </g>
+    <g id="hsSteam"></g>
+  </svg>
+
+  <div class="hero-word" lang="ka" aria-hidden="true">თბილი</div>
+  <div class="hero-scrim"></div>
+  <div class="hero-inner">
+    <div class="hero-top">
+      <button class="pill-btn" id="langToggle" title="language">🇦🇷 Español</button>
+      <button class="pill-btn" id="themeToggle" title="theme">🌙</button>
+    </div>
+    <div class="hero-badge" lang="ka"><svg class="borj" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#borjgali"/></svg> თბილისი · საქართველო</div>
+    <h1><span data-i18n="hero.city">טביליסי</span> <span class="n">2027</span></h1>
+    <div class="sub" data-i18n="hero.sub">העיר החמה · 72 שעות של מים חמים, יין ושולחן בלב החורף</div>
+    <div class="meta">
+      <span>🛬 <b>3.2</b> <span data-i18n="hero.arrive">נחיתה 21:40</span></span>
+      <span>🛫 <b>6.2</b> <span data-i18n="hero.depart">המראה 23:35</span></span>
+      <span data-i18n="hero.stay">🏨 Swissôtel · רוסתוולי</span>
+      <span class="countdown" id="countdown">✈️ <b>—</b></span>
+    </div>
+  </div>
+</header>
+<div class="fretwork" aria-hidden="true"></div>
+
+<!-- borjgali — the seven-winged Georgian sun; reused as logo, bullet and watermark -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="borjgali" viewBox="-50 -50 100 100" overflow="visible">
+    <g fill="currentColor">
+      <circle r="9"/>
+      <g id="bjw"><path d="M2,-13C16,-30 40,-28 46,-6 36,-18 20,-18 9,-6Z"/></g>
+      <use href="#bjw" transform="rotate(51.43)"/><use href="#bjw" transform="rotate(102.86)"/><use href="#bjw" transform="rotate(154.29)"/>
+      <use href="#bjw" transform="rotate(205.71)"/><use href="#bjw" transform="rotate(257.14)"/><use href="#bjw" transform="rotate(308.57)"/>
+    </g>
+  </symbol>
+</defs></svg>
+
+<!-- ===== TABS ===== -->
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-view="itinerary"><span>🗓️</span> <span data-i18n="tab.itinerary">היומן</span></button>
+  <button class="tab" data-view="routes"><span>🚶</span> <span data-i18n="tab.routes">מסלולים</span></button>
+  <button class="tab" data-view="winter"><span>❄️</span> <span data-i18n="tab.winter">יום קר מדי</span></button>
+  <button class="tab" data-view="overview"><span>🧭</span> <span data-i18n="tab.overview">מבט־על</span></button>
+  <button class="tab" data-view="booked"><span>🔖</span> <span data-i18n="tab.booked">הזמנות</span></button>
+  <button class="tab" data-view="costs"><span>💰</span> <span data-i18n="tab.costs">עלויות</span></button>
+  <button class="tab" data-view="map"><span>🗺️</span> <span data-i18n="tab.map">מפה</span></button>
+  <button class="tab" data-view="guide"><span>📖</span> <span data-i18n="tab.guide">מדריך</span></button>
+  <button class="tab" data-view="food"><span>🥟</span> <span data-i18n="tab.food">אוכל ויין</span></button>
+  <button class="tab" data-view="restaurants"><span>🍷</span> <span data-i18n="tab.restaurants">מסעדות</span></button>
+  <button class="tab" data-view="experiences"><span>✨</span> <span data-i18n="tab.experiences">חוויות</span></button>
+  <button class="tab" data-view="prep"><span>✅</span> <span data-i18n="tab.prep">הכנות</span></button>
+</nav>
+
+<main class="wrap">
+
+  <!-- ITINERARY -->
+  <section id="view-itinerary">
+    <div class="lang-warn" id="langWarn" hidden><span class="lw-txt" id="langWarnTxt"></span><button class="lw-x" id="langWarnX" title="OK">✕</button></div>
+    <div class="day-rail" id="dayRail"></div>
+    <div class="day-head" id="dayHead"></div>
+    <div class="timeline" id="timeline"><div class="tl-line"></div></div>
+    <div class="tl-add">
+      <button class="btn btn-ghost btn-sm" id="addEventBtn" data-i18n="toolbar.addEvent">＋ הוסף פעילות ליום הזה</button>
+    </div>
+    <div class="toolbar">
+      <div class="grp">
+        <button class="btn btn-ghost btn-sm" id="printDayBtn" data-i18n="toolbar.printDay">🖨️ הדפס יום</button>
+        <button class="btn btn-ghost btn-sm" id="exportBtn" data-i18n="toolbar.backup">⬇️ גיבוי</button>
+        <button class="btn btn-ghost btn-sm" id="importBtn" data-i18n="toolbar.restore">⬆️ שחזור</button>
+        <input type="file" id="importFile" accept="application/json" class="hidden">
+      </div>
+      <div class="grp">
+        <button class="btn btn-ghost btn-sm" id="snowBtn" data-i18n="toolbar.snow">❄️ שלג</button>
+        <button class="btn btn-ghost btn-sm" id="resetBtn" data-i18n="toolbar.reset">↺ אפס תכנון</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROUTES — detailed walking routes, grouped by day -->
+  <section id="view-routes" class="hidden"><div id="routesBody"></div></section>
+
+  <!-- WINTER — plan B for a day that is too cold / wet / icy -->
+  <section id="view-winter" class="hidden"><div id="winterBody"></div></section>
+
+  <!-- OVERVIEW — flights + hotel + agenda -->
+  <section id="view-overview" class="hidden">
+    <div id="conceptPanel"></div>
+    <div id="flightsPanel"></div>
+    <div id="stayPanel"></div>
+    <h2 class="section-h" data-i18n="overview.title">🧭 כל הטיול במבט אחד</h2>
+    <div id="agenda"></div>
+  </section>
+
+  <!-- BOOKED — what is closed, what is still open -->
+  <section id="view-booked" class="hidden"><div id="bookedBody"></div></section>
+
+  <!-- COSTS — trip cost sheet (₾ / USD / ILS) -->
+  <section id="view-costs" class="hidden"><div id="costsBody"></div></section>
+
+  <!-- MAP — all days on one map -->
+  <section id="view-map" class="hidden">
+    <h2 class="section-h" data-i18n="map.title">🗺️ מפת כל הימים</h2>
+    <div class="map-hint" id="mapHint" data-i18n="map.hint">לחצו על יום כדי להציג/להסתיר את המסלול שלו</div>
+    <div class="map-legend" id="mapLegend"></div>
+    <div id="tripMap"></div>
+  </section>
+
+  <!-- GUIDE -->
+  <section id="view-guide" class="hidden">
+    <div class="guide-nav" id="guideNav"></div>
+    <div class="guide-grid" id="guideBody"></div>
+  </section>
+
+  <!-- FOOD & WINE -->
+  <section id="view-food" class="hidden"><div class="guide-grid" id="foodBody"></div></section>
+
+  <!-- RESTAURANTS -->
+  <section id="view-restaurants" class="hidden">
+    <h2 class="section-h" data-i18n="restaurants.title">🍷 איפה אוכלים ושותים</h2>
+    <div class="rest-filter" id="restFilter"></div>
+    <div class="rest-grid" id="restBody"></div>
+  </section>
+
+  <!-- EXPERIENCES -->
+  <section id="view-experiences" class="hidden">
+    <h2 class="section-h" data-i18n="experiences.title">✨ חוויות ומקומות</h2>
+    <div class="rest-filter" id="expFilter"></div>
+    <div class="rest-grid" id="expBody"></div>
+  </section>
+
+  <!-- PREP -->
+  <section id="view-prep" class="hidden"><div class="prep" id="prepBody"></div></section>
+
+  <div class="foot"><svg class="borj" viewBox="-50 -50 100 100" aria-hidden="true"><use href="#borjgali"/></svg><span data-i18n="foot">נבנה באהבה עבורכם ❤️ · תכנון גמיש — שנו, הוסיפו וסמנו ✓</span> · <span lang="ka">გაუმარჯოს!</span></div>
+</main>
+
+<!-- ===== EVENT MODAL ===== -->
+<div class="modal" id="modal">
+  <div class="modal-card">
+    <h3 id="modalTitle">עריכת פעילות</h3>
+    <div class="form">
+      <div class="field row2">
+        <div class="field"><label data-i18n="f.start">משעה</label><input type="time" id="f-start"></div>
+        <div class="field"><label data-i18n="f.end">עד שעה</label><input type="time" id="f-end"></div>
+      </div>
+      <div class="field"><label data-i18n="f.title">כותרת</label><input type="text" id="f-title"></div>
+      <div class="field row2">
+        <div class="field"><label data-i18n="f.type">סוג</label><select id="f-type"></select></div>
+        <div class="field"><label data-i18n="f.area">אזור / מיקום</label><input type="text" id="f-area"></div>
+      </div>
+      <div class="field"><label data-i18n="f.desc">תיאור</label><textarea id="f-desc"></textarea></div>
+      <div class="field"><label data-i18n="f.tips">טיפ</label><input type="text" id="f-tips"></div>
+      <div class="field row2">
+        <div class="field"><label data-i18n="f.cost">עלות</label><input type="text" id="f-cost"></div>
+        <div class="field"><label data-i18n="f.booking">הזמנה מראש</label><input type="text" id="f-booking"></div>
+      </div>
+      <div class="field"><label data-i18n="f.note">הערה אישית שלכם</label><textarea id="f-note"></textarea></div>
+      <div class="form-actions">
+        <button class="btn btn-ghost btn-danger" id="modalDelete" data-i18n="f.delete">🗑️ מחק</button>
+        <div class="fa-end">
+          <button class="btn btn-ghost" id="modalCancel" data-i18n="f.cancel">ביטול</button>
+          <button class="btn btn-primary" id="modalSave" data-i18n="f.save">שמירה</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="data.js?v=20261214a"></script>
+<script src="trip.he.js?v=20261214a"></script>
+<script src="trip.es.js?v=20261214a"></script>
+<script src="routes.he.js?v=20261214a"></script>
+<script src="routes.es.js?v=20261214a"></script>
+<script src="guide.he.js?v=20261214a"></script>
+<script src="guide.es.js?v=20261214a"></script>
+<script src="app.js?v=20261214a"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%"><stop offset="0" stop-color="#7a1f33"/><stop offset="1" stop-color="#24101a"/></radialGradient>
+    <linearGradient id="au" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6d58c"/><stop offset="1" stop-color="#d99a2b"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- borjgali: the seven-winged Georgian sun -->
+  <g transform="translate(256 206) scale(3.3)" fill="url(#au)">
+    <circle r="9"/>
+    <g id="w"><path d="M2,-13C16,-30 40,-28 46,-6 36,-18 20,-18 9,-6Z"/></g>
+    <use href="#w" transform="rotate(51.43)"/><use href="#w" transform="rotate(102.86)"/><use href="#w" transform="rotate(154.29)"/>
+    <use href="#w" transform="rotate(205.71)"/><use href="#w" transform="rotate(257.14)"/><use href="#w" transform="rotate(308.57)"/>
+  </g>
+  <!-- the bath domes with a curl of steam -->
+  <g fill="#b8664a">
+    <path d="M96,452a52,44 0 0 1 104,0Z"/><path d="M196,452a66,56 0 0 1 132,0Z"/><path d="M322,452a50,42 0 0 1 100,0Z"/>
+  </g>
+  <rect x="0" y="450" width="512" height="62" fill="#43201f"/>
+  <path d="M262,394c-9,-10 9,-17 0,-28" fill="none" stroke="#ffe8c4" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+</svg>
